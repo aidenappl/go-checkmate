@@ -40,7 +40,7 @@ func main() {
 	r.HandleFunc("/worker", api.NewWorkerHandler).Methods(http.MethodPost)
 
 	// Users
-	r.HandleFunc("/user", api.NewUserHandler).Methods(http.MethodPost)
+	r.HandleFunc("/user", routers.NewUserHandler).Methods(http.MethodPost)
 
 	fmt.Println("✅ Checkmate API started on port", env.PORT)
 	log.Fatal(http.ListenAndServe(":"+env.PORT, r))

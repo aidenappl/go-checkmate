@@ -4,11 +4,17 @@ import (
 	"encoding/json"
 	"net/http"
 
+	"github.com/aidenappl/go-checkmate/handlers"
 	"github.com/aidenappl/go-checkmate/responder"
 	"github.com/aidenappl/go-checkmate/structs"
 )
 
-
+type NewUserHandlerRequest struct {
+	Name     string           `json:"name"`
+	Email    string           `json:"email"`
+	Password string           `json:"password"`
+	Role     structs.UserRole `json:"role"`
+}
 
 func NewUserHandler(w http.ResponseWriter, r *http.Request) {
 	var req NewUserHandlerRequest
@@ -39,12 +45,18 @@ func NewUserHandler(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Send to create user
-	user, err := handler.CreateUser(db.DB, structs.User{
+	user, err := handlers.CreateUser(structs.User{
 		Email:    req.Email,
 		Name:     &req.Name,
 		Role:     req.Role,
 		Password: req.Password,
 	})
+	if err != nil {
+		responder.SendError(w, http.StatusInternalServerError, "failed to create user", err)
+		return
+	}
 
+	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusCreated)
+	responder.New(w, user)
 }
